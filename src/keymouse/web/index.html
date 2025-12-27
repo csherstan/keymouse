@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyMouse Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #333;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group small {
+            color: #777;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-input-wrapper input[type="color"] {
+            width: 60px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .color-input-wrapper input[type="text"] {
+            flex: 1;
+        }
+
+        .grid-keys-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .grid-keys-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .grid-key-input {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert ul {
+            margin-top: 10px;
+            margin-left: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⌨️ KeyMouse Configuration</h1>
+            <p>Customize your keyboard-based mouse control settings</p>
+        </div>
+
+        <div class="content">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading configuration...</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="configForm" style="display: none;">
+                <!-- Key Bindings Section -->
+                <div class="section">
+                    <h2>🎮 Key Bindings</h2>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="trigger">Trigger Key</label>
+                            <input type="text" id="trigger" required>
+                            <small>Activates the overlay (e.g., Super_L)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirm">Confirm Key</label>
+                            <input type="text" id="confirm" required>
+                            <small>Moves mouse to selection (e.g., Return)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cancel">Cancel Key</label>
+                            <input type="text" id="cancel" required>
+                            <small>Cancels and hides overlay (e.g., Escape)</small>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #555;">Grid Navigation Keys</h3>
+                    <div class="grid-keys-container">
+                        <small style="color: #777;">Keys for navigating grid cells (updated automatically based on grid dimensions)</small>
+                        <div id="gridKeysContainer" class="grid-keys-grid"></div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #555;">Mouse Actions</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="left_click">Left Click</label>
+                            <input type="text" id="left_click" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="right_click">Right Click</label>
+                            <input type="text" id="right_click" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="double_click">Double Click</label>
+                            <input type="text" id="double_click" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="drag_start">Drag Start</label>
+                            <input type="text" id="drag_start" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="drag_end">Drag End</label>
+                            <input type="text" id="drag_end" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="scroll_up">Scroll Up</label>
+                            <input type="text" id="scroll_up" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="scroll_down">Scroll Down</label>
+                            <input type="text" id="scroll_down" required>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #555;">Monitor Control</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="monitor_left">Left Monitor</label>
+                            <input type="text" id="monitor_left" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="monitor_right">Right Monitor</label>
+                            <input type="text" id="monitor_right" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Configuration Section -->
+                <div class="section">
+                    <h2>🔲 Grid Configuration</h2>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rows">Rows</label>
+                            <input type="number" id="rows" min="1" max="10" required>
+                            <small>Number of rows in the grid (1-10)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="columns">Columns</label>
+                            <input type="number" id="columns" min="1" max="10" required>
+                            <small>Number of columns in the grid (1-10)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="min_width">Minimum Cell Width (px)</label>
+                            <input type="number" id="min_width" min="10" required>
+                            <small>Stop subdivision below this width</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="min_height">Minimum Cell Height (px)</label>
+                            <input type="number" id="min_height" min="10" required>
+                            <small>Stop subdivision below this height</small>
+                        </div>
+                    </div>
+
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #555;">Visual Styling</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="line_color">Grid Line Color</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="line_color_picker">
+                                <input type="text" id="line_color" pattern="#[0-9A-Fa-f]{6}" required>
+                            </div>
+                            <small>Hex color code (e.g., #FF0000)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="line_width">Grid Line Width (px)</label>
+                            <input type="number" id="line_width" min="1" max="20" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="label_color">Label Color</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="label_color_picker">
+                                <input type="text" id="label_color" pattern="#[0-9A-Fa-f]{6}" required>
+                            </div>
+                            <small>Hex color code (e.g., #FFFFFF)</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="label_size">Label Font Size (pt)</label>
+                            <input type="number" id="label_size" min="8" max="72" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="background_alpha">Background Transparency</label>
+                            <input type="number" id="background_alpha" min="0" max="1" step="0.1" required>
+                            <small>0.0 = fully transparent, 1.0 = opaque</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">💾 Save Configuration</button>
+                    <button type="button" id="resetBtn" class="btn btn-secondary">🔄 Reset to Defaults</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = null;
+
+        // Load configuration on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadConfig();
+        });
+
+        // Sync color picker with text input
+        function setupColorSync(colorPickerId, textInputId) {
+            const picker = document.getElementById(colorPickerId);
+            const textInput = document.getElementById(textInputId);
+
+            picker.addEventListener('input', () => {
+                textInput.value = picker.value.toUpperCase();
+            });
+
+            textInput.addEventListener('input', () => {
+                if (/^#[0-9A-Fa-f]{6}$/.test(textInput.value)) {
+                    picker.value = textInput.value;
+                }
+            });
+        }
+
+        setupColorSync('line_color_picker', 'line_color');
+        setupColorSync('label_color_picker', 'label_color');
+
+        // Update grid keys layout when rows/columns change
+        function updateGridKeysLayout() {
+            const rows = parseInt(document.getElementById('rows').value) || 2;
+            const columns = parseInt(document.getElementById('columns').value) || 2;
+            const container = document.getElementById('gridKeysContainer');
+
+            container.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+            // Get current grid keys or generate defaults
+            const totalKeys = rows * columns;
+            const currentKeys = Array.from(container.querySelectorAll('.grid-key-input')).map(input => input.value);
+
+            // Generate default keys if needed
+            const defaultKeys = ['h', 'j', 'k', 'l', 'a', 's', 'd', 'f', 'g', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
+            const gridKeys = [];
+            for (let i = 0; i < totalKeys; i++) {
+                gridKeys.push(currentKeys[i] || defaultKeys[i] || String.fromCharCode(97 + i));
+            }
+
+            // Rebuild the grid
+            container.innerHTML = '';
+            gridKeys.forEach((key, index) => {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'grid-key-input';
+                input.value = key;
+                input.maxLength = 20;
+                input.required = true;
+                input.dataset.index = index;
+                container.appendChild(input);
+            });
+        }
+
+        document.getElementById('rows').addEventListener('change', updateGridKeysLayout);
+        document.getElementById('columns').addEventListener('change', updateGridKeysLayout);
+
+        // Load configuration from server
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                if (!response.ok) {
+                    throw new Error('Failed to load configuration');
+                }
+
+                currentConfig = await response.json();
+                populateForm(currentConfig);
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('configForm').style.display = 'block';
+            } catch (error) {
+                showAlert('error', `Error loading configuration: ${error.message}`);
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Populate form with configuration data
+        function populateForm(config) {
+            // Key bindings
+            const kb = config.key_bindings;
+            document.getElementById('trigger').value = kb.trigger;
+            document.getElementById('confirm').value = kb.confirm;
+            document.getElementById('cancel').value = kb.cancel;
+            document.getElementById('left_click').value = kb.left_click;
+            document.getElementById('right_click').value = kb.right_click;
+            document.getElementById('double_click').value = kb.double_click;
+            document.getElementById('drag_start').value = kb.drag_start;
+            document.getElementById('drag_end').value = kb.drag_end;
+            document.getElementById('scroll_up').value = kb.scroll_up;
+            document.getElementById('scroll_down').value = kb.scroll_down;
+            document.getElementById('monitor_left').value = kb.monitor_left;
+            document.getElementById('monitor_right').value = kb.monitor_right;
+
+            // Grid config
+            const gc = config.grid_config;
+            document.getElementById('rows').value = gc.rows;
+            document.getElementById('columns').value = gc.columns;
+            document.getElementById('min_width').value = gc.min_width;
+            document.getElementById('min_height').value = gc.min_height;
+            document.getElementById('line_color').value = gc.line_color;
+            document.getElementById('line_color_picker').value = gc.line_color;
+            document.getElementById('line_width').value = gc.line_width;
+            document.getElementById('label_color').value = gc.label_color;
+            document.getElementById('label_color_picker').value = gc.label_color;
+            document.getElementById('label_size').value = gc.label_size;
+            document.getElementById('background_alpha').value = gc.background_alpha;
+
+            // Update grid keys
+            updateGridKeysLayout();
+            const gridKeysInputs = document.querySelectorAll('.grid-key-input');
+            kb.grid_keys.forEach((key, index) => {
+                if (gridKeysInputs[index]) {
+                    gridKeysInputs[index].value = key;
+                }
+            });
+        }
+
+        // Collect form data into config object
+        function collectFormData() {
+            const gridKeysInputs = document.querySelectorAll('.grid-key-input');
+            const gridKeys = Array.from(gridKeysInputs).map(input => input.value);
+
+            return {
+                key_bindings: {
+                    trigger: document.getElementById('trigger').value,
+                    grid_keys: gridKeys,
+                    confirm: document.getElementById('confirm').value,
+                    cancel: document.getElementById('cancel').value,
+                    left_click: document.getElementById('left_click').value,
+                    right_click: document.getElementById('right_click').value,
+                    double_click: document.getElementById('double_click').value,
+                    drag_start: document.getElementById('drag_start').value,
+                    drag_end: document.getElementById('drag_end').value,
+                    scroll_up: document.getElementById('scroll_up').value,
+                    scroll_down: document.getElementById('scroll_down').value,
+                    monitor_left: document.getElementById('monitor_left').value,
+                    monitor_right: document.getElementById('monitor_right').value,
+                },
+                grid_config: {
+                    rows: parseInt(document.getElementById('rows').value),
+                    columns: parseInt(document.getElementById('columns').value),
+                    min_width: parseInt(document.getElementById('min_width').value),
+                    min_height: parseInt(document.getElementById('min_height').value),
+                    line_color: document.getElementById('line_color').value,
+                    line_width: parseInt(document.getElementById('line_width').value),
+                    label_color: document.getElementById('label_color').value,
+                    label_size: parseInt(document.getElementById('label_size').value),
+                    background_alpha: parseFloat(document.getElementById('background_alpha').value),
+                }
+            };
+        }
+
+        // Show alert message
+        function showAlert(type, message, errors = []) {
+            const container = document.getElementById('alertContainer');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+
+            let html = `<div class="alert ${alertClass} show">
+                <strong>${type === 'success' ? '✅ Success!' : '❌ Error!'}</strong> ${message}`;
+
+            if (errors.length > 0) {
+                html += '<ul>';
+                errors.forEach(error => {
+                    html += `<li>${error}</li>`;
+                });
+                html += '</ul>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+
+            // Auto-hide success messages after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    const alert = container.querySelector('.alert');
+                    if (alert) {
+                        alert.classList.remove('show');
+                    }
+                }, 5000);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const config = collectFormData();
+
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(config),
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showAlert('success', 'Configuration saved successfully!');
+                    currentConfig = config;
+                } else {
+                    showAlert('error', 'Failed to save configuration', result.errors || [result.message]);
+                }
+            } catch (error) {
+                showAlert('error', `Error saving configuration: ${error.message}`);
+            }
+        });
+
+        // Reset to defaults
+        document.getElementById('resetBtn').addEventListener('click', async () => {
+            if (confirm('Reset all settings to defaults? This cannot be undone.')) {
+                const defaults = {
+                    key_bindings: {
+                        trigger: "Super_L",
+                        grid_keys: ["h", "j", "k", "l"],
+                        confirm: "Return",
+                        cancel: "Escape",
+                        left_click: "f",
+                        right_click: "d",
+                        double_click: "g",
+                        drag_start: "s",
+                        drag_end: "a",
+                        scroll_up: "w",
+                        scroll_down: "x",
+                        monitor_left: "comma",
+                        monitor_right: "period",
+                    },
+                    grid_config: {
+                        rows: 2,
+                        columns: 2,
+                        min_width: 50,
+                        min_height: 50,
+                        line_color: "#FF0000",
+                        line_width: 2,
+                        label_color: "#FFFFFF",
+                        label_size: 24,
+                        background_alpha: 0.3,
+                    }
+                };
+
+                populateForm(defaults);
+                showAlert('success', 'Form reset to default values. Click Save to apply.');
+            }
+        });
+    </script>
+</body>
+</html>
